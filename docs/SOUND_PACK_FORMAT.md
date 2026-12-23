@@ -6,22 +6,26 @@ This document details the file structure and schema for creating custom sound pa
 
 ## Directory Structure
 
-Sound packs can be located in either:
+Sound packs are discovered in the following locations (in priority order; if two packs share the same `id`, the first discovered pack wins):
 1. **User Directory**: `%AppData%/ShootingKeyboard/packs/<PackName>/`
-2. **App Bundled Directory**: `<AppDirectory>/Resources/DefaultSounds/<PackName>/`
+2. **Executable `sound-packs` Directory**: `<AppDirectory>/sound-packs/<PackName>/`
+3. **App Bundled Directory**: `<AppDirectory>/Resources/DefaultSounds/<PackName>/`
 
 Each sound pack folder must contain a `pack.json` descriptor file along with the associated audio files (`.wav`, `.mp3`, or `.ogg`).
 
-```
+```text
 MyCustomPack/
 ├── pack.json
 ├── primary_shot.wav
+├── primary_shot_var1.wav
+├── primary_shot_var2.wav
 ├── space_shot.wav
 ├── enter_explosion.wav
 ├── wasd_burst.wav
 ├── combo_tier1.wav
 ├── combo_tier2.wav
-└── combo_tier3.wav
+├── combo_tier3.wav
+└── combo_tier4.wav
 ```
 
 ---
@@ -74,6 +78,25 @@ MyCustomPack/
   ]
 }
 ```
+
+### Schema Fields
+
+- **Top-level**:
+  - `id` *(string, required)*: Unique identifier for the pack (case-insensitive).
+  - `name` *(string, required)*: Display name shown in the Sound Packs window and tray menu.
+  - `author` *(string, optional)*: Pack creator name.
+  - `description` *(string, optional)*: Short summary of the pack theme.
+  - `defaults` *(object, optional)*: Pack-level defaults (`volume` from `0.0` to `1.0`, `comboWindowMs` from `50` to `2000`).
+  - `sounds` *(array, required)*: Non-empty list of sound entry objects.
+- **Sound entry (`sounds[]`)**:
+  - `id` *(string, required)*: Unique sound identifier within the pack.
+  - `file` *(string, required)*: Relative path (from the pack folder) or absolute path to the primary audio file.
+  - `displayName` *(string, optional)*: Human-readable label shown in UI lists.
+  - `variants` *(string[], optional)*: Additional audio file paths used as randomized playback variants.
+  - `group` *(string or null, optional)*: Target key group name from the supported list below, or `null` for a general/default sound.
+  - `volume` *(number, optional)*: Per-sound volume multiplier from `0.0` to `1.0` (defaults to `1.0`).
+  - `isComboVariant` *(boolean, optional)*: Set to `true` when the entry is triggered by a typing combo tier.
+  - `comboTier` *(integer, optional)*: Required to be `1`–`4` when `isComboVariant` is `true` (`0` otherwise).
 
 ---
 
